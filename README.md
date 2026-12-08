@@ -1,8 +1,6 @@
 # channel-atlas
 
-A sponsor commits $2.4B to a Delaware LLC. The LLC signs a build-to-suit lease for a
-data-center campus. None of it lands on the sponsor's balance sheet, and the four hops
-from check to GPU sit in four separate filings. channel-atlas wires them into one graph.
+Two campuses carried a combined $5 billion valuation in a November contribution agreement. The buyer expected to put in $1.9 billion of cash at closing. A second filing records a Texas venture that had already closed and a $1.04 billion distribution back to its sponsor. The default report follows the direction of each transfer and identifies which amounts were still prospective in the cited filing. [November contribution agreement](https://www.sec.gov/Archives/edgar/data/2100161/000119312526461954/d115778d8k.htm) · [September-quarter venture disclosure, Note 5](https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm)
 
 > **Illustrative, synthetic data.** Every sponsor, SPV, counterparty, amount and
 > filing link in the committed fixtures, records and reports is invented to show the
@@ -29,12 +27,14 @@ fixture-backed.
 
 ## Try it
 
-One command, offline, no keys. It reads the committed graph and prints the ranked view:
+One command, offline, no keys. `show` opens with two public filing reviews, then prints the Q2 example. Select a quarter for the synthetic graph alone.
 
 ```bash
 python -m channel_atlas show
 python -m channel_atlas show --quarter 2026q3
 ```
+
+The Q2 graph section begins:
 
 ```
 channel-atlas - AI-infra SPV financing graph (2026q2)

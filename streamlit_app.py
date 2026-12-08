@@ -14,6 +14,7 @@ GRAPH_SUFFIX = "-spv-counterparty.graph.json"
 # make the package importable so we can drive the REAL engine, not a lookup.
 sys.path.insert(0, str(ROOT / "src"))
 from channel_atlas.graph import build_graph  # noqa: E402
+from channel_atlas.cli import load_filing_review  # noqa: E402
 from channel_atlas.models import CounterpartyEdge, SourceFiling, SpvRecord  # noqa: E402
 from channel_atlas.show import counterparty_exposure, rank_edges  # noqa: E402
 
@@ -28,6 +29,16 @@ def fmt_usd(amount: float) -> str:
 
 st.set_page_config(page_title="channel-atlas", layout="wide")
 st.title("channel-atlas")
+review = load_filing_review()
+st.subheader(f"Public financing disclosures · reviewed {review['reviewed_on']}")
+for deal in review["deals"]:
+    with st.expander(f"{deal['name']} · {deal['stage']}", expanded=True):
+        st.write(deal["terms"])
+        for amount in deal["amounts"]:
+            st.markdown(f"- **${amount['usd_billions']:.2f}B** · {amount['meaning']}")
+        st.caption(deal["limit"])
+        st.markdown(f"[Read the SEC filing]({deal['source']})")
+st.subheader("Quarterly financing graph")
 reports = sorted((ROOT / "reports").glob(f"*{GRAPH_SUFFIX}"))
 if not reports:
     st.warning("Build a quarterly graph with `python -m channel_atlas build` to open the report.")

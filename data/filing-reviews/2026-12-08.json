@@ -1,0 +1,29 @@
+{
+  "reviewed_on": "2026-12-08",
+  "deals": [
+    {
+      "name": "Blackstone Digital Infrastructure Trust and Amazon affiliates",
+      "stage": "Agreement signed November 11, 2026",
+      "terms": "Two joint ventures would each hold one campus. At closing the trust expected to take 75.1% of each venture and Amazon affiliates would retain 24.9%.",
+      "amounts": [
+        {"meaning": "Gross value of both properties", "usd_billions": 5.0},
+        {"meaning": "Trust cash expected at closing", "usd_billions": 1.9},
+        {"meaning": "Value of retained tenant equity at closing", "usd_billions": 0.6},
+        {"meaning": "Approximate new non-recourse mortgage financing expected", "usd_billions": 2.5}
+      ],
+      "limit": "The November filing describes closing conditions and aggregate amounts. It gives no per-campus financing split. Counting the gross property value again as funding would double count the same deal.",
+      "source": "https://www.sec.gov/Archives/edgar/data/2100161/000119312526461954/d115778d8k.htm"
+    },
+    {
+      "name": "Meta's Texas data center venture",
+      "stage": "Venture formed in July 2026",
+      "terms": "Meta's September-quarter filing records the formation and a 20% membership interest after closing.",
+      "amounts": [
+        {"meaning": "Assets Meta contributed, net of liabilities", "usd_billions": 2.26},
+        {"meaning": "One-time distribution Meta received", "usd_billions": 1.04}
+      ],
+      "limit": "The asset contribution and the distribution run in opposite directions. Adding them would overstate how much Meta put into the venture.",
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm"
+    }
+  ]
+}

@@ -14,6 +14,11 @@ from .validation import validate_citations
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def load_filing_review() -> dict:
+    path = ROOT / "data" / "filing-reviews" / "2026-12-08.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def build(quarter: str) -> dict[str, Path]:
     spvs, edges = load_records(ROOT / "data" / "fixtures" / f"{quarter}-spv-ledger.csv")
     spv_path = ROOT / "data" / "spv_records" / f"{quarter}.jsonl"
@@ -42,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     build_cmd.add_argument("--quarter", default="2026q2")
     sub.add_parser("validate")
     show_cmd = sub.add_parser("show")
-    show_cmd.add_argument("--quarter", default="2026q2")
+    show_cmd.add_argument("--quarter", help="show a quarterly financing graph only")
     args = parser.parse_args(argv)
     if args.command == "build":
         ledger = ROOT / "data" / "fixtures" / f"{args.quarter}-spv-ledger.csv"
@@ -56,12 +61,22 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({key: value.relative_to(ROOT).as_posix() for key, value in paths.items()}, sort_keys=True))
         return 0
     if args.command == "show":
-        graph = ROOT / "reports" / f"{args.quarter}-spv-counterparty.graph.json"
+        if args.quarter is None:
+            review = load_filing_review()
+            print(f"Public financing disclosures | reviewed {review['reviewed_on']}")
+            for deal in review["deals"]:
+                print(f"\n{deal['name']} | {deal['stage']}\n{deal['terms']}")
+                for amount in deal["amounts"]:
+                    print(f"  ${amount['usd_billions']:.2f}B  {amount['meaning']}")
+                print(f"{deal['limit']}\nFiling: {deal['source']}")
+            print()
+        quarter = args.quarter or "2026q2"
+        graph = ROOT / "reports" / f"{quarter}-spv-counterparty.graph.json"
         if not graph.is_file():
             rel = graph.relative_to(ROOT).as_posix()
-            print(f"no graph for quarter {args.quarter} (expected {rel})", file=sys.stderr)
+            print(f"no graph for quarter {quarter} (expected {rel})", file=sys.stderr)
             return 1
-        print(render_show(path=graph, quarter=args.quarter))
+        print(render_show(path=graph, quarter=quarter))
         return 0
     validate_all()
     print("valid: graph")
