@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
-GRAPH_PATH = ROOT / "reports" / "2026q2-spv-counterparty.graph.json"
+GRAPH_SUFFIX = "-spv-counterparty.graph.json"
 
 # make the package importable so we can drive the REAL engine, not a lookup.
 sys.path.insert(0, str(ROOT / "src"))
@@ -27,20 +28,16 @@ def fmt_usd(amount: float) -> str:
 
 st.set_page_config(page_title="channel-atlas", layout="wide")
 st.title("channel-atlas")
-st.caption("AI-infra SPV financing graph (2026q2) - every edge cites a source filing")
-st.info(
-    "illustrative synthetic fixture: every sponsor, SPV, counterparty, amount and "
-    "filing link is invented for the demo; none describes a real transaction or firm."
-)
-
-if not GRAPH_PATH.is_file():
-    st.warning(
-        "missing artifact: reports/2026q2-spv-counterparty.graph.json. "
-        "run `python -m channel_atlas build` to generate it."
-    )
+reports = sorted((ROOT / "reports").glob(f"*{GRAPH_SUFFIX}"))
+if not reports:
+    st.warning("Build a quarterly graph with `python -m channel_atlas build` to open the report.")
     st.stop()
 
-graph = json.loads(GRAPH_PATH.read_text(encoding="utf-8"))
+quarter = st.selectbox("Reporting quarter", [p.name.removesuffix(GRAPH_SUFFIX) for p in reports])
+graph = json.loads((ROOT / "reports" / f"{quarter}{GRAPH_SUFFIX}").read_text(encoding="utf-8"))
+st.caption(f"AI infrastructure financing commitments for {quarter}.")
+if graph.get("data_status") != "public_filing":
+    st.info("Illustrative fixture. The names, commitments and filing references in this report are examples.")
 edges = graph.get("edges", [])
 nodes = graph.get("nodes", [])
 
@@ -72,13 +69,13 @@ top_sink_amt = float(exposure.iloc[0]) if len(exposure) else 0.0
 top_share = (top_sink_amt / total * 100) if total else 0.0
 
 c1, c2, c3 = st.columns(3)
-c1.metric("disclosed commitments", fmt_usd(total))
+c1.metric("total commitments", fmt_usd(total))
 c2.metric("SPVs / edges", f"{spv_count} / {len(edges)}")
 c3.metric("largest sink share", f"{top_share:.0f}%")
 
 st.info(
     f"headline: {top_sink} is the single largest financing sink at "
-    f"{fmt_usd(top_sink_amt)} ({top_share:.0f}% of disclosed commitments)."
+    f"{fmt_usd(top_sink_amt)} ({top_share:.0f}% of commitments)."
 )
 
 st.subheader("financing edges, ranked by commitment")
@@ -88,8 +85,9 @@ chosen = st.multiselect(
     "filter by relationship type",
     options=relationship_types,
     default=relationship_types,
+    key=f"relationship_types_{quarter}",
 )
-view = df[df["type"].isin(chosen)] if chosen else df
+view = df[df["type"].isin(chosen)]
 
 display = view.copy()
 display["commitment"] = display["commitment (USD)"].map(fmt_usd)
@@ -97,12 +95,14 @@ st.dataframe(
     display[["from", "to", "type", "commitment", "filing"]],
     use_container_width=True,
     hide_index=True,
-    column_config={"filing": st.column_config.LinkColumn("filing")},
+    column_config={"filing": st.column_config.LinkColumn("filing") if graph.get("data_status") == "public_filing" else st.column_config.TextColumn("fixture reference")},
 )
 
 st.subheader("inbound exposure by receiving entity")
-exp_view = exposure.loc[exposure.index.isin(view["to"])] if not view.empty else exposure
-st.bar_chart(exp_view)
+if view.empty:
+    st.caption("Choose a relationship type to display its financing flows.")
+else:
+    st.bar_chart(view.groupby("to")["commitment (USD)"].sum().sort_values(ascending=False))
 
 # --------------------------------------------------------------------------
 # interactive: drive the real engine on your own financing edges
@@ -134,7 +134,7 @@ edited = st.data_editor(
     num_rows="dynamic",
     use_container_width=True,
     hide_index=True,
-    key="edge_editor",
+    key=f"edge_editor_{quarter}",
     column_config={
         "from": st.column_config.TextColumn("from (payer)"),
         "to": st.column_config.TextColumn("to (sink)"),
@@ -150,20 +150,23 @@ placeholder_filing = SourceFiling(url="user-input://draft", accession_number="-"
 user_edges: list[CounterpartyEdge] = []
 user_spvs: list[SpvRecord] = []
 for i, row in edited.reset_index(drop=True).iterrows():
-    frm = str(row.get("from") or "").strip()
-    to = str(row.get("to") or "").strip()
-    if not frm or not to:
+    if pd.isna(row["from"]) or pd.isna(row["to"]) or pd.isna(row["commitment_amount"]):
+        continue
+    frm, to = str(row["from"]).strip(), str(row["to"]).strip()
+    amount = float(row["commitment_amount"])
+    if not frm or not to or not math.isfinite(amount) or amount < 0:
         continue
     user_edges.append(
         CounterpartyEdge(
             edge_id=f"user-edge-{i:03d}",
             from_entity=frm,
             to_entity=to,
-            relationship_type=str(row.get("relationship_type") or "unspecified").strip(),
-            commitment_amount=float(row.get("commitment_amount") or 0.0),
+            relationship_type="unspecified" if pd.isna(row["relationship_type"]) else str(row["relationship_type"]).strip() or "unspecified",
+            commitment_amount=amount,
             commitment_currency="USD",
             disclosure_date="-",
             source_filings=[placeholder_filing],
+            data_status="synthetic",
         )
     )
 
@@ -177,7 +180,7 @@ else:
     user_total = sum(float(e.get("commitment_amount", 0.0)) for e in ranked)
 
     m1, m2, m3 = st.columns(3)
-    m1.metric("your disclosed commitments", fmt_usd(user_total))
+    m1.metric("your scenario commitments", fmt_usd(user_total))
     m2.metric("edges", str(len(ranked)))
     if user_exposure:
         top_name, top_amt = user_exposure[0]

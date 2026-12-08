@@ -73,10 +73,7 @@ pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-The app reads the synthetic 2026q2 graph directly (no network, no secrets): ranked
-financing edges, inbound exposure by receiving entity, a relationship-type filter,
-and a headline callout. The CLI exposes both committed quarters; the browser has not
-yet gained a quarter selector.
+Choose a quarter to see its financing edges and total inbound exposure. Filter by relationship type to see only those commitments in the chart. The editor starts from that quarter’s ledger and recalculates the concentration after each change.
 
 Deploy on Streamlit Cloud: repo `AthenaTheOwl/channel-atlas`, branch `main`, main file
 `streamlit_app.py`.
