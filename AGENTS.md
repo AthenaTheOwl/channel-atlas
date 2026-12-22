@@ -1,4 +1,4 @@
-# AGENTS.md — channel-atlas
+# AGENTS.md: channel-atlas
 
 Operating contract for AI agents (Claude, Codex, Cursor) working in
 this repo. The conventions match the rest of the AthenaTheOwl
@@ -35,7 +35,7 @@ These roles exist in the spec ledger; not all are implemented in v0.
 
 ## Gates
 
-Before merging, every contributor — human or agent — runs (CI runs
+Before merging, every contributor (human or agent) runs (CI runs
 the same scripts):
 
 ```bash

@@ -1,8 +1,8 @@
-# Spec 0001 — Foundation tasks
+# Spec 0001: Foundation tasks
 
 Ordered task list for the first 2-3 PRs after the scaffold.
 
-## PR 1 — schemas plus EDGAR adapter skeleton
+## PR 1: schemas plus EDGAR adapter skeleton
 
 - [ ] Add `pyproject.toml` declaring the `channel-atlas` package and
       its CLI entry point.
@@ -19,7 +19,7 @@ Ordered task list for the first 2-3 PRs after the scaffold.
       a non-empty record list against the fixture.
 - [ ] Add `decisions/DEC-CAT-001-evidence-rubric.md`.
 
-## PR 2 — graph builder plus citation audit gate
+## PR 2: graph builder plus citation audit gate
 
 - [ ] Add `src/channel_atlas/graph/build.py` taking a list of records
       and producing a validated graph.
@@ -32,7 +32,7 @@ Ordered task list for the first 2-3 PRs after the scaffold.
 - [ ] Wire `pytest` to exercise the graph builder against the EDGAR
       fixture record set.
 
-## PR 3 — LP / UCC adapters plus first report skeleton
+## PR 3: LP / UCC adapters plus first report skeleton
 
 - [ ] Add `src/channel_atlas/extract/lp_disclosure.py` with a CalPERS
       adapter.
