@@ -12,7 +12,7 @@ Two campuses carried a combined $5 billion valuation in a November contribution 
 
 The financing that builds AI infrastructure mostly does not show up where you'd look
 for it. It moves through SPVs, joint ventures, private credit, build-to-suit leases,
-and note purchases — structures designed so the spend stays off the sponsor's books and
+and note purchases, structures designed so the spend stays off the sponsor's books and
 the exposure lands on an entity nobody has a name for yet. Reported capex understates
 the real number by exactly the amount that took the off-balance-sheet route, and the
 disclosures that would close the gap are scattered one per 8-K.
@@ -85,12 +85,12 @@ Deploy on Streamlit Cloud: repo `AthenaTheOwl/channel-atlas`, branch `main`, mai
 channel-atlas is the financing side of the same AI-infra demand curve the rest of the
 cluster traces from other angles:
 
-- [grid-silicon](https://github.com/AthenaTheOwl/grid-silicon) — scores how much of an
+- [grid-silicon](https://github.com/AthenaTheOwl/grid-silicon): scores how much of an
   announced datacenter load actually got energized, the power-side gap under the money.
-- [interconnect-alpha](https://github.com/AthenaTheOwl/interconnect-alpha) — the
+- [interconnect-alpha](https://github.com/AthenaTheOwl/interconnect-alpha): the
   survival model: probability a queued project ever reaches commercial operation.
 - [chip-supply-chain-map](https://github.com/AthenaTheOwl/chip-supply-chain-map) /
-  [fab-risk-radar](https://github.com/AthenaTheOwl/fab-risk-radar) — the silicon end of
+  [fab-risk-radar](https://github.com/AthenaTheOwl/fab-risk-radar), the silicon end of
   the GPU fleets this financing is collateralized against.
 
 ## Run it in full

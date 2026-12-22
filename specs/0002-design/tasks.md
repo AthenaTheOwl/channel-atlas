@@ -1,4 +1,4 @@
-# tasks - 0002-design
+# tasks: 0002-design
 
 - [x] Add fixture ledger.
 - [x] Add SPV and edge models.
