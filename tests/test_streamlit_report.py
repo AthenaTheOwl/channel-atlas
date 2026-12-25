@@ -9,7 +9,7 @@ def test_quarter_selection_filter_and_scenario_editor():
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "streamlit_app.py"), default_timeout=30).run()
     assert not app.exception
     assert any("Public financing disclosures" in header.value for header in app.subheader)
-    assert any("Agreement signed" in section.label for section in app.expander)
+    assert any("Closed December 18, 2026" in section.label for section in app.expander)
     assert any("Venture formed" in section.label for section in app.expander)
     assert app.metric[0].value == app.metric[3].value == "$7.05B"
     app.multiselect[0].set_value([]).run()

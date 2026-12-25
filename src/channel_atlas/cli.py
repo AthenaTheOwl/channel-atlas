@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_filing_review() -> dict:
-    path = ROOT / "data" / "filing-reviews" / "2026-12-08.json"
+    # Reviews are dated by file name; the newest is shown and older ones stay on disk.
+    path = max((ROOT / "data" / "filing-reviews").glob("*.json"))
     return json.loads(path.read_text(encoding="utf-8"))
 
 
